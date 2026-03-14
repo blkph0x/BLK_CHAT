@@ -115,29 +115,29 @@ namespace cfg {
 
 
 enum PacketType : uint32_t {
-    PKT_REGISTER          = 1,
-    PKT_JOIN              = 2,
-    PKT_MESSAGE           = 3,
-    PKT_PING              = 4,
-    PKT_PONG              = 5,
-    PKT_FILE_BEGIN        = 6,
-    PKT_FILE_CHUNK        = 7,
-    PKT_FILE_END          = 8,
-    PKT_FILE_RESUME       = 9,
-    PKT_PEER_LIST         = 10,
-    PKT_SYSTEM_NOTICE     = 11,
-    PKT_AUTH              = 12,
-    PKT_NODE_AUTH         = 13,
-    PKT_PROXY_AUTH        = 14,
-    PKT_ROOM_E2EE         = 15,
+    PKT_REGISTER = 1,
+    PKT_JOIN = 2,
+    PKT_MESSAGE = 3,
+    PKT_PING = 4,
+    PKT_PONG = 5,
+    PKT_FILE_BEGIN = 6,
+    PKT_FILE_CHUNK = 7,
+    PKT_FILE_END = 8,
+    PKT_FILE_RESUME = 9,
+    PKT_PEER_LIST = 10,
+    PKT_SYSTEM_NOTICE = 11,
+    PKT_AUTH = 12,
+    PKT_NODE_AUTH = 13,
+    PKT_PROXY_AUTH = 14,
+    PKT_ROOM_E2EE = 15,
 
     // Present in this single file as scaffolds / placeholders for later work.
-    PKT_UDP_INFO          = 100,
-    PKT_UDP_PUNCH         = 101,
-    PKT_UDP_DATA          = 102,
-    PKT_VOICE_FRAME       = 103,
-    PKT_VIDEO_FRAME       = 104,
-    PKT_WEB_SIGNAL        = 105,
+    PKT_UDP_INFO = 100,
+    PKT_UDP_PUNCH = 101,
+    PKT_UDP_DATA = 102,
+    PKT_VOICE_FRAME = 103,
+    PKT_VIDEO_FRAME = 104,
+    PKT_WEB_SIGNAL = 105,
 };
 
 #pragma pack(push, 1)
@@ -215,11 +215,11 @@ struct ProxyAuth {
 
 enum ConnectionRole : uint32_t {
     ROLE_UNKNOWN = 0,
-    ROLE_CLIENT  = 1,
-    ROLE_EDGE    = 2,
+    ROLE_CLIENT = 1,
+    ROLE_EDGE = 2,
 };
 
-static std::atomic<bool> gShutdownRequested{false};
+static std::atomic<bool> gShutdownRequested{ false };
 
 static std::string appdata_base_dir();
 static void ensure_directory_chain(const std::string& dir);
@@ -310,7 +310,7 @@ static std::string file_name_only(const std::string& path) {
 }
 
 template <size_t N>
-static void copy_trunc_cstr(char (&dst)[N], const std::string& src) {
+static void copy_trunc_cstr(char(&dst)[N], const std::string& src) {
     static_assert(N > 0, "destination must have space for a terminator");
     const size_t n = std::min(src.size(), N - 1);
     if (n) std::memcpy(dst, src.data(), n);
@@ -344,7 +344,7 @@ static std::string make_unique_recv_name(const std::string& baseName) {
 
     const size_t dot = safe.find_last_of('.');
     const std::string stem = (dot == std::string::npos) ? safe : safe.substr(0, dot);
-    const std::string ext  = (dot == std::string::npos) ? std::string() : safe.substr(dot);
+    const std::string ext = (dot == std::string::npos) ? std::string() : safe.substr(dot);
 
     for (int i = 1; i < 1000000; ++i) {
         candidate = "recv_" + stem + "_" + std::to_string(i) + ext;
@@ -488,10 +488,11 @@ static SOCKET connect_to_host(const std::string& host, uint16_t port, std::strin
                     if (outResolved) {
                         char hostBuf[NI_MAXHOST]{};
                         if (getnameinfo(ai->ai_addr, static_cast<socklen_t>(ai->ai_addrlen),
-                                        hostBuf, static_cast<DWORD>(sizeof(hostBuf)),
-                                        nullptr, 0, NI_NUMERICHOST) == 0) {
+                            hostBuf, static_cast<DWORD>(sizeof(hostBuf)),
+                            nullptr, 0, NI_NUMERICHOST) == 0) {
                             *outResolved = hostBuf;
-                        } else {
+                        }
+                        else {
                             *outResolved = host;
                         }
                     }
@@ -832,11 +833,11 @@ static bool derive_file_mac_key(const uint8_t roomKey[32], uint64_t transferId, 
 }
 
 static bool compute_file_mac_from_path(const std::string& path,
-                                       const uint8_t macKey[32],
-                                       uint64_t transferId,
-                                       uint64_t fileSize,
-                                       const std::string& filename,
-                                       uint8_t outMac[32]) {
+    const uint8_t macKey[32],
+    uint64_t transferId,
+    uint64_t fileSize,
+    const std::string& filename,
+    uint8_t outMac[32]) {
     HmacSha256State h;
     static const char label[] = "SCOM file mac data v1";
     const uint32_t nameLen = static_cast<uint32_t>(std::min<size_t>(filename.size(), 1024));
@@ -871,18 +872,18 @@ static std::string make_guest_name() {
 }
 
 static bool pbkdf2_sha256(const uint8_t* password, size_t passwordLen,
-                         const uint8_t* salt, size_t saltLen,
-                         uint64_t iterations,
-                         uint8_t* out, size_t outLen) {
+    const uint8_t* salt, size_t saltLen,
+    uint64_t iterations,
+    uint8_t* out, size_t outLen) {
     BCRYPT_ALG_HANDLE alg = nullptr;
     bool ok = false;
     NTSTATUS st = BCryptOpenAlgorithmProvider(&alg, BCRYPT_SHA256_ALGORITHM, nullptr, BCRYPT_ALG_HANDLE_HMAC_FLAG);
     if (!NT_SUCCESS(st)) goto cleanup;
     st = BCryptDeriveKeyPBKDF2(alg,
-                               const_cast<PUCHAR>(password), static_cast<ULONG>(passwordLen),
-                               const_cast<PUCHAR>(salt), static_cast<ULONG>(saltLen),
-                               static_cast<ULONGLONG>(iterations),
-                               out, static_cast<ULONG>(outLen), 0);
+        const_cast<PUCHAR>(password), static_cast<ULONG>(passwordLen),
+        const_cast<PUCHAR>(salt), static_cast<ULONG>(saltLen),
+        static_cast<ULONGLONG>(iterations),
+        out, static_cast<ULONG>(outLen), 0);
     ok = NT_SUCCESS(st);
 cleanup:
     if (alg) BCryptCloseAlgorithmProvider(alg, 0);
@@ -892,20 +893,20 @@ cleanup:
 static bool derive_room_auth_verifier(const std::string& room, const std::string& password, std::array<uint8_t, 32>& out) {
     const std::string salt = std::string("SCOM room auth v1:") + room;
     return pbkdf2_sha256(reinterpret_cast<const uint8_t*>(password.data()), password.size(),
-                         reinterpret_cast<const uint8_t*>(salt.data()), salt.size(),
-                         cfg::kRoomPbkdf2Iterations, out.data(), out.size());
+        reinterpret_cast<const uint8_t*>(salt.data()), salt.size(),
+        cfg::kRoomPbkdf2Iterations, out.data(), out.size());
 }
 
 static bool derive_room_e2ee_key(const std::string& room, const std::string& password, std::array<uint8_t, 32>& out) {
     const std::string salt = std::string("SCOM room e2ee v1:") + room;
     return pbkdf2_sha256(reinterpret_cast<const uint8_t*>(password.data()), password.size(),
-                         reinterpret_cast<const uint8_t*>(salt.data()), salt.size(),
-                         cfg::kRoomPbkdf2Iterations, out.data(), out.size());
+        reinterpret_cast<const uint8_t*>(salt.data()), salt.size(),
+        cfg::kRoomPbkdf2Iterations, out.data(), out.size());
 }
 
 static void build_handshake_transcript(const std::vector<uint8_t>& clientPub,
-                                       const std::vector<uint8_t>& serverPub,
-                                       std::vector<uint8_t>& out) {
+    const std::vector<uint8_t>& serverPub,
+    std::vector<uint8_t>& out) {
     static const char kLabel[] = "SCOM-HS-V2";
     out.clear();
     const uint32_t csz = static_cast<uint32_t>(clientPub.size());
@@ -958,7 +959,8 @@ static std::string json_escape(const std::string& s) {
         default:
             if (static_cast<unsigned char>(c) < 0x20) {
                 oss << "\\u" << std::hex << std::setw(4) << std::setfill('0') << (int)(unsigned char)c << std::dec;
-            } else {
+            }
+            else {
                 oss << c;
             }
         }
@@ -972,16 +974,19 @@ static std::string url_decode(std::string s) {
     for (size_t i = 0; i < s.size(); ++i) {
         if (s[i] == '+') {
             out.push_back(' ');
-        } else if (s[i] == '%' && i + 2 < s.size()) {
+        }
+        else if (s[i] == '%' && i + 2 < s.size()) {
             const int hi = hex_nibble(s[i + 1]);
             const int lo = hex_nibble(s[i + 2]);
             if (hi >= 0 && lo >= 0) {
                 out.push_back(static_cast<char>((hi << 4) | lo));
                 i += 2;
-            } else {
+            }
+            else {
                 out.push_back(s[i]);
             }
-        } else {
+        }
+        else {
             out.push_back(s[i]);
         }
     }
@@ -1002,6 +1007,10 @@ static std::unordered_map<std::string, std::string> parse_form_urlencoded(const 
         pos = amp + 1;
     }
     return out;
+}
+
+static std::unordered_map<std::string, std::string> parse_query_string(const std::string& query) {
+    return parse_form_urlencoded(query);
 }
 
 class EcdhP256 {
@@ -1049,8 +1058,8 @@ public:
         ULONG got = 0;
 
         NTSTATUS st = BCryptImportKeyPair(alg_, nullptr, BCRYPT_ECCPUBLIC_BLOB, &peerKey,
-                                          const_cast<PUCHAR>(peerBlob.data()),
-                                          static_cast<ULONG>(peerBlob.size()), 0);
+            const_cast<PUCHAR>(peerBlob.data()),
+            static_cast<ULONG>(peerBlob.size()), 0);
         if (!NT_SUCCESS(st)) goto cleanup;
 
         st = BCryptSecretAgreement(key_, peerKey, &secret, 0);
@@ -1212,9 +1221,9 @@ public:
         if (!NT_SUCCESS(st)) return false;
 
         st = BCryptSetProperty(alg_, BCRYPT_CHAINING_MODE,
-                               reinterpret_cast<PUCHAR>(const_cast<wchar_t*>(BCRYPT_CHAIN_MODE_GCM)),
-                               static_cast<ULONG>((wcslen(BCRYPT_CHAIN_MODE_GCM) + 1) * sizeof(wchar_t)),
-                               0);
+            reinterpret_cast<PUCHAR>(const_cast<wchar_t*>(BCRYPT_CHAIN_MODE_GCM)),
+            static_cast<ULONG>((wcslen(BCRYPT_CHAIN_MODE_GCM) + 1) * sizeof(wchar_t)),
+            0);
         if (!NT_SUCCESS(st)) return false;
 
         ULONG cbKeyObj = 0, cb = 0;
@@ -1224,7 +1233,7 @@ public:
         keyObject_.resize(cbKeyObj);
 
         st = BCryptGenerateSymmetricKey(alg_, &key_, keyObject_.data(), cbKeyObj,
-                                        const_cast<PUCHAR>(key), cfg::kAesKeyBytes, 0);
+            const_cast<PUCHAR>(key), cfg::kAesKeyBytes, 0);
         if (!NT_SUCCESS(st)) return false;
 
         ready_ = true;
@@ -1234,11 +1243,11 @@ public:
     bool ready() const { return ready_; }
 
     bool encrypt(const uint8_t* plain, size_t plainLen,
-                 const uint8_t nonce[cfg::kNonceBytes],
-                 std::vector<uint8_t>& cipher,
-                 uint8_t tag[cfg::kTagBytes],
-                 const uint8_t* aad = nullptr,
-                 size_t aadLen = 0) const {
+        const uint8_t nonce[cfg::kNonceBytes],
+        std::vector<uint8_t>& cipher,
+        uint8_t tag[cfg::kTagBytes],
+        const uint8_t* aad = nullptr,
+        size_t aadLen = 0) const {
         if (!ready_ || (!plain && plainLen != 0)) return false;
         cipher.assign(plainLen, 0);
 
@@ -1253,18 +1262,18 @@ public:
 
         ULONG out = 0;
         NTSTATUS st = BCryptEncrypt(key_, const_cast<PUCHAR>(plain), static_cast<ULONG>(plainLen), &info,
-                                    nullptr, 0, cipher.data(), static_cast<ULONG>(cipher.size()), &out, 0);
+            nullptr, 0, cipher.data(), static_cast<ULONG>(cipher.size()), &out, 0);
         if (!NT_SUCCESS(st)) return false;
         cipher.resize(out);
         return true;
     }
 
     bool decrypt(const uint8_t* cipher, size_t cipherLen,
-                 const uint8_t nonce[cfg::kNonceBytes],
-                 const uint8_t tag[cfg::kTagBytes],
-                 std::vector<uint8_t>& plain,
-                 const uint8_t* aad = nullptr,
-                 size_t aadLen = 0) const {
+        const uint8_t nonce[cfg::kNonceBytes],
+        const uint8_t tag[cfg::kTagBytes],
+        std::vector<uint8_t>& plain,
+        const uint8_t* aad = nullptr,
+        size_t aadLen = 0) const {
         if (!ready_ || (!cipher && cipherLen != 0)) return false;
         plain.assign(cipherLen, 0);
 
@@ -1279,7 +1288,7 @@ public:
 
         ULONG out = 0;
         NTSTATUS st = BCryptDecrypt(key_, const_cast<PUCHAR>(cipher), static_cast<ULONG>(cipherLen), &info,
-                                    nullptr, 0, plain.data(), static_cast<ULONG>(plain.size()), &out, 0);
+            nullptr, 0, plain.data(), static_cast<ULONG>(plain.size()), &out, 0);
         if (!NT_SUCCESS(st)) return false;
         plain.resize(out);
         return true;
@@ -1306,7 +1315,7 @@ struct SecureChannel {
     std::array<uint8_t, 4> rxNoncePrefix{};
     std::array<uint8_t, 32> txConfirmKey{};
     std::array<uint8_t, 32> rxConfirmKey{};
-    std::atomic<uint64_t> sendSeq{1};
+    std::atomic<uint64_t> sendSeq{ 1 };
     uint64_t recvWindowTop = 0;
     uint64_t recvWindowMask = 0;
 
@@ -1324,7 +1333,8 @@ struct SecureChannel {
                 // forward jump, any older sequence in the new 64-record window
                 // is treated as stale/replayed and rejected fail-closed.
                 recvWindowMask = ~0ull;
-            } else {
+            }
+            else {
                 recvWindowMask <<= delta;
                 recvWindowMask |= 1ull;
             }
@@ -1370,7 +1380,8 @@ struct SecureChannel {
             std::copy(std::begin(c2sNonce), std::end(c2sNonce), rxNoncePrefix.begin());
             std::copy(std::begin(sConfirm), std::end(sConfirm), txConfirmKey.begin());
             std::copy(std::begin(cConfirm), std::end(cConfirm), rxConfirmKey.begin());
-        } else {
+        }
+        else {
             initOk = txAes.init_from_raw_key(c2s) && rxAes.init_from_raw_key(s2c);
             std::copy(std::begin(c2sNonce), std::end(c2sNonce), txNoncePrefix.begin());
             std::copy(std::begin(s2cNonce), std::end(s2cNonce), rxNoncePrefix.begin());
@@ -1495,7 +1506,8 @@ static bool client_handshake(SOCKET s, SecureChannel& chan, const std::string& h
     if (firstSeen) {
         if (!update_known_pin(host, port, outSeenPinHex)) return false;
         log_line("trusted first seen server pin " + outSeenPinHex + " for " + make_pin_key(host, port));
-    } else if (!expectedPinHex.empty() && storedPin != outSeenPinHex) {
+    }
+    else if (!expectedPinHex.empty() && storedPin != outSeenPinHex) {
         update_known_pin(host, port, outSeenPinHex);
     }
 
@@ -1542,8 +1554,8 @@ static bool secure_send_packet(SOCKET s, SecureChannel& chan, uint32_t type, con
     rh.cipherSize = static_cast<uint32_t>(cipher.size());
 
     return send_all(s, &rh, sizeof(rh)) &&
-           send_all(s, tag, sizeof(tag)) &&
-           send_all(s, cipher.data(), cipher.size());
+        send_all(s, tag, sizeof(tag)) &&
+        send_all(s, cipher.data(), cipher.size());
 }
 
 static bool secure_recv_packet(SOCKET s, SecureChannel& chan, PacketHeader& hdrOut, std::vector<uint8_t>& payloadOut) {
@@ -1624,19 +1636,19 @@ struct RoomRateState {
 };
 
 struct RuntimeStats {
-    std::atomic<uint64_t> messagesReceived{0};
-    std::atomic<uint64_t> messagesRelayed{0};
-    std::atomic<uint64_t> messageBytesReceived{0};
-    std::atomic<uint64_t> messageBytesRelayed{0};
-    std::atomic<uint64_t> filesStarted{0};
-    std::atomic<uint64_t> filesCompleted{0};
-    std::atomic<uint64_t> fileChunksRelayed{0};
-    std::atomic<uint64_t> fileBytesRelayed{0};
-    std::atomic<uint64_t> rateLimitedEvents{0};
-    std::atomic<uint64_t> authFailures{0};
-    std::atomic<uint64_t> statusRequests{0};
-    std::atomic<uint64_t> largestMessageBytes{0};
-    std::atomic<uint64_t> largestFileBytes{0};
+    std::atomic<uint64_t> messagesReceived{ 0 };
+    std::atomic<uint64_t> messagesRelayed{ 0 };
+    std::atomic<uint64_t> messageBytesReceived{ 0 };
+    std::atomic<uint64_t> messageBytesRelayed{ 0 };
+    std::atomic<uint64_t> filesStarted{ 0 };
+    std::atomic<uint64_t> filesCompleted{ 0 };
+    std::atomic<uint64_t> fileChunksRelayed{ 0 };
+    std::atomic<uint64_t> fileBytesRelayed{ 0 };
+    std::atomic<uint64_t> rateLimitedEvents{ 0 };
+    std::atomic<uint64_t> authFailures{ 0 };
+    std::atomic<uint64_t> statusRequests{ 0 };
+    std::atomic<uint64_t> largestMessageBytes{ 0 };
+    std::atomic<uint64_t> largestFileBytes{ 0 };
 
     void observe_largest(std::atomic<uint64_t>& target, uint64_t value) {
         uint64_t cur = target.load();
@@ -1666,11 +1678,11 @@ struct PeerState {
     std::deque<QueuedPacket> sendQueue;
     size_t queuedBytes = 0;
     std::thread sendThread;
-    std::atomic<bool> sendStop{false};
+    std::atomic<bool> sendStop{ false };
     TokenBucket msgRate;
     TokenBucket fileRate;
-    std::atomic<bool> alive{true};
-    std::atomic<bool> authenticated{false};
+    std::atomic<bool> alive{ true };
+    std::atomic<bool> authenticated{ false };
 
     PeerState() {
         msgRate.configure(static_cast<double>(cfg::kMsgRatePerSec), static_cast<double>(cfg::kMsgBurst));
@@ -1685,6 +1697,25 @@ struct NodeRecord {
     bool online = false;
     uint64_t lastSeenEpoch = 0;
     std::string lastIp;
+};
+
+struct BrowserChatMessage {
+    uint64_t id = 0;
+    std::string from;
+    std::string text;
+    uint64_t ts = 0;
+};
+
+struct BrowserSession {
+    std::string token;
+    std::string room;
+    std::string name;
+    uint64_t lastSeenEpoch = 0;
+    TokenBucket msgRate;
+
+    BrowserSession() {
+        msgRate.configure(static_cast<double>(cfg::kMsgRatePerSec), static_cast<double>(cfg::kMsgBurst));
+    }
 };
 
 class HubServer {
@@ -1820,6 +1851,12 @@ private:
             for (auto& p : snapshot) {
                 if (!p->alive.load()) continue;
                 enqueue_peer_packet(p, PKT_PING, nullptr, 0);
+            }
+            const uint64_t now = unix_time_now();
+            std::lock_guard<std::mutex> webLock(webMtx_);
+            for (auto it = webSessions_.begin(); it != webSessions_.end();) {
+                if (now > it->second.lastSeenEpoch + 3600) it = webSessions_.erase(it);
+                else ++it;
             }
         }
     }
@@ -1984,8 +2021,8 @@ private:
             }
             if (!peer->alive.load() || peer->sock == INVALID_SOCKET) break;
             if (!secure_send_packet(peer->sock, peer->chan, qp.type,
-                                    qp.payload.empty() ? nullptr : qp.payload.data(),
-                                    static_cast<uint32_t>(qp.payload.size()))) {
+                qp.payload.empty() ? nullptr : qp.payload.data(),
+                static_cast<uint32_t>(qp.payload.size()))) {
                 peer->alive = false;
                 shutdown(peer->sock, SD_BOTH);
                 break;
@@ -2002,7 +2039,7 @@ private:
             std::lock_guard<std::mutex> lock(peersMtx_);
             peerCount = peers_.size();
             roomCount = rooms_.size();
-            for (const auto& kv : rooms_) rooms.push_back({kv.first, kv.second.size()});
+            for (const auto& kv : rooms_) rooms.push_back({ kv.first, kv.second.size() });
         }
 
         std::vector<NodeRecord> nodes;
@@ -2179,9 +2216,103 @@ button{border:0;border-radius:16px;padding:13px 16px;background:var(--dark);colo
     </div></div>
   </section>
 
+  <section class="section">
+    <div class="card"><div class="pad">
+      <h3 style="margin-top:0">Join a room from your browser</h3>
+      <div class="small">This built-in browser chat uses the same room ID and password flow as the native client so people can jump into a room from the website.</div>
+      <div style="height:14px"></div>
+      <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">
+        <div style="flex:1;min-width:160px"><label>Room ID</label><input id="webRoom" value="main"></div>
+        <div style="flex:1;min-width:160px"><label>Password</label><input id="webPass" value="changeme"></div>
+        <div style="flex:1;min-width:160px"><label>Name</label><input id="webName" value="WebGuest"></div>
+      </div>
+      <div style="height:12px"></div>
+      <div class="row" style="gap:10px;justify-content:flex-start;flex-wrap:wrap">
+        <button onclick="browserJoin()">Join room in browser</button>
+        <button onclick="browserLeave()">Leave</button>
+        <div id="browserState" class="small">Not joined.</div>
+      </div>
+      <div style="height:14px"></div>
+      <div id="browserChatLog" class="list" data-empty="1" style="max-height:320px;overflow:auto"><div class="small">Join a room to start chatting.</div></div>
+      <div style="height:12px"></div>
+      <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">
+        <div style="flex:1"><label>Message</label><input id="browserMessage" placeholder="Type a message and press Send"></div>
+        <button onclick="browserSend()">Send</button>
+      </div>
+    </div></div>
+  </section>
+
   <div class="footer">This embedded site is intentionally simple and deployable from the same single executable. For production web security, place it behind HTTPS.</div>
 </div>
 <script>
+
+let browserSession = '';
+let browserLastId = 0;
+let browserPollHandle = null;
+function browserAddLine(from, text){
+  const log = document.getElementById('browserChatLog');
+  if (!log) return;
+  if (log.dataset.empty !== '0') {
+    log.innerHTML = '';
+    log.dataset.empty = '0';
+  }
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML = `<div><b>${from}</b><div class="small">${text}</div></div>`;
+  log.appendChild(row);
+  log.scrollTop = log.scrollHeight;
+}
+async function browserJoin(){
+  const body = new URLSearchParams({
+    room: document.getElementById('webRoom').value || document.getElementById('room').value || 'main',
+    password: document.getElementById('webPass').value || document.getElementById('pass').value || 'changeme',
+    name: document.getElementById('webName').value || document.getElementById('name').value || 'WebGuest'
+  });
+  const r = await fetch('/api/browser/join',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+  const d = await r.json().catch(()=>({ok:false,error:'bad server response'}));
+  const state = document.getElementById('browserState');
+  if (!d.ok) { state.textContent = d.error || 'Join failed'; return; }
+  browserSession = d.session;
+  browserLastId = 0;
+  document.getElementById('browserChatLog').dataset.empty = '1';
+  document.getElementById('browserChatLog').innerHTML = '<div class="small">Connected. Polling for messages...</div>';
+  state.textContent = `Joined #${d.room} as ${d.name}`;
+  if (browserPollHandle) clearInterval(browserPollHandle);
+  browserPollHandle = setInterval(browserPoll, 1500);
+  browserPoll();
+}
+async function browserPoll(){
+  if (!browserSession) return;
+  const r = await fetch(`/api/browser/poll?session=${encodeURIComponent(browserSession)}&since=${browserLastId}`);
+  const d = await r.json().catch(()=>({ok:false,error:'poll failed'}));
+  if (!d.ok) { document.getElementById('browserState').textContent = d.error || 'Disconnected'; return; }
+  (d.messages || []).forEach(m => { browserAddLine(m.from, m.text); browserLastId = Math.max(browserLastId, m.id || 0); });
+}
+async function browserSend(){
+  if (!browserSession) { document.getElementById('browserState').textContent = 'Join a room first'; return; }
+  const box = document.getElementById('browserMessage');
+  const msg = box.value || '';
+  if (!msg.trim()) return;
+  const body = new URLSearchParams({ session: browserSession, message: msg });
+  const r = await fetch('/api/browser/send',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+  const d = await r.json().catch(()=>({ok:false,error:'send failed'}));
+  if (!d.ok) { document.getElementById('browserState').textContent = d.error || 'Send failed'; return; }
+  box.value = '';
+  browserPoll();
+}
+async function browserLeave(){
+  if (!browserSession) return;
+  const body = new URLSearchParams({ session: browserSession });
+  await fetch('/api/browser/leave',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+  browserSession = '';
+  browserLastId = 0;
+  if (browserPollHandle) { clearInterval(browserPollHandle); browserPollHandle = null; }
+  document.getElementById('browserState').textContent = 'Not joined.';
+  document.getElementById('browserChatLog').dataset.empty = '1';
+  document.getElementById('browserChatLog').innerHTML = '<div class="small">Join a room to start chatting.</div>';
+}
+document.addEventListener('keydown', (e)=>{ if(e.key==='Enter' && document.activeElement && document.activeElement.id==='browserMessage'){ browserSend(); } });
+
 async function loadStatus(){
   const r = await fetch('/api/status'); const d = await r.json();
   document.getElementById('serverPin').textContent = d.serverPin || 'n/a';
@@ -2238,7 +2369,119 @@ setInterval(loadStatus, 5000);
         send_all(s, resp.data(), resp.size());
     }
 
+    std::string make_browser_session_token() {
+        uint8_t bytes[16]{};
+        if (!random_bytes(bytes, sizeof(bytes))) return {};
+        return hex_encode(bytes, sizeof(bytes));
+    }
+
+    void append_browser_message_locked(const std::string& room, const std::string& from, const std::string& text) {
+        auto& q = webRoomMessages_[room];
+        BrowserChatMessage m{};
+        m.id = nextBrowserMessageId_.fetch_add(1);
+        m.from = from;
+        m.text = text;
+        m.ts = unix_time_now();
+        q.push_back(std::move(m));
+        while (q.size() > 200) q.pop_front();
+    }
+
+    bool browser_join_room(const std::string& room, const std::string& password, const std::string& name,
+        std::string& outSessionToken, std::string& outJson) {
+        if (room.empty() || room.size() > cfg::kMaxRoomLen) {
+            outJson = R"({"ok":false,"error":"bad room id"})";
+            return false;
+        }
+        if (password.empty() || password.size() > cfg::kMaxPasswordLen) {
+            outJson = R"({"ok":false,"error":"bad password"})";
+            return false;
+        }
+        if (name.empty() || name.size() > cfg::kMaxNameLen) {
+            outJson = R"({"ok":false,"error":"bad display name"})";
+            return false;
+        }
+        std::array<uint8_t, 32> verifier{};
+        if (!derive_room_auth_verifier(room, password, verifier)) {
+            outJson = R"({"ok":false,"error":"failed to derive room secret"})";
+            return false;
+        }
+        if (!verify_or_create_room_password(room, verifier.data())) {
+            outJson = R"({"ok":false,"error":"room password rejected"})";
+            return false;
+        }
+        BrowserSession sess{};
+        sess.token = make_browser_session_token();
+        sess.room = room;
+        sess.name = name;
+        sess.lastSeenEpoch = unix_time_now();
+        if (sess.token.empty()) {
+            outJson = R"({"ok":false,"error":"failed to allocate session"})";
+            return false;
+        }
+        {
+            std::lock_guard<std::mutex> lock(webMtx_);
+            webSessions_[sess.token] = sess;
+            append_browser_message_locked(room, "system", name + " joined from web");
+        }
+        outSessionToken = sess.token;
+        outJson = std::string("{\"ok\":true,\"session\":\"") + json_escape(sess.token) +
+            "\",\"room\":\"" + json_escape(room) + "\",\"name\":\"" + json_escape(name) + "\"}";
+        return true;
+    }
+
+    std::string browser_poll_json(const std::string& sessionToken, uint64_t sinceId) {
+        std::lock_guard<std::mutex> lock(webMtx_);
+        const auto it = webSessions_.find(sessionToken);
+        if (it == webSessions_.end()) return "{\"ok\":false,\"error\":\"not joined\"}";
+        it->second.lastSeenEpoch = unix_time_now();
+        const std::string room = it->second.room;
+        const std::string name = it->second.name;
+        std::ostringstream oss;
+        oss << "{\"ok\":true,\"room\":\"" << json_escape(room)
+            << "\",\"name\":\"" << json_escape(name)
+            << "\",\"messages\":[";
+        bool first = true;
+        const auto mit = webRoomMessages_.find(room);
+        if (mit != webRoomMessages_.end()) {
+            for (const auto& m : mit->second) {
+                if (m.id <= sinceId) continue;
+                if (!first) oss << ',';
+                first = false;
+                oss << "{\"id\":" << m.id
+                    << ",\"from\":\"" << json_escape(m.from)
+                    << "\",\"text\":\"" << json_escape(m.text)
+                    << "\",\"ts\":" << m.ts << '}';
+            }
+        }
+        oss << "]}";
+        return oss.str();
+    }
+
+    std::string browser_send_json(const std::string& sessionToken, const std::string& msg) {
+        const std::string clean = trim_copy(msg);
+        if (clean.empty() || clean.size() > 2048) return "{\"ok\":false,\"error\":\"bad message\"}";
+        std::lock_guard<std::mutex> lock(webMtx_);
+        const auto it = webSessions_.find(sessionToken);
+        if (it == webSessions_.end()) return "{\"ok\":false,\"error\":\"not joined\"}";
+        if (!it->second.msgRate.allow(1.0)) {
+            stats_.rateLimitedEvents.fetch_add(1);
+            return "{\"ok\":false,\"error\":\"rate limited\"}";
+        }
+        it->second.lastSeenEpoch = unix_time_now();
+        append_browser_message_locked(it->second.room, it->second.name, clean);
+        return "{\"ok\":true}";
+    }
+
+    void browser_leave(const std::string& sessionToken) {
+        std::lock_guard<std::mutex> lock(webMtx_);
+        const auto it = webSessions_.find(sessionToken);
+        if (it == webSessions_.end()) return;
+        append_browser_message_locked(it->second.room, "system", it->second.name + " left web chat");
+        webSessions_.erase(it);
+    }
+
     void handle_http_client(SOCKET s) {
+
         std::string req;
         char buf[4096];
         int n = 0;
@@ -2255,6 +2498,13 @@ setInterval(loadStatus, 5000);
         std::istringstream iss(head);
         std::string method, path, version;
         iss >> method >> path >> version;
+        std::string queryString;
+        const size_t qpos = path.find('?');
+        if (qpos != std::string::npos) {
+            queryString = path.substr(qpos + 1);
+            path = path.substr(0, qpos);
+        }
+        const auto query = parse_query_string(queryString);
 
         size_t contentLength = 0;
         std::string line;
@@ -2298,7 +2548,53 @@ setInterval(loadStatus, 5000);
             };
             const bool ok = approve_node_from_admin(getf("node_id"), getf("node_token"), getf("display_name"));
             send_http_response(s, ok ? 200 : 400, ok ? "OK" : "Bad Request", "text/plain; charset=utf-8",
-                               ok ? "node approved" : "failed to approve node");
+                ok ? "node approved" : "failed to approve node");
+            close_socket_quiet(s);
+            return;
+        }
+
+
+        if (method == "POST" && path == "/api/browser/join") {
+            const auto form = parse_form_urlencoded(body);
+            const auto getf = [&](const char* k) -> std::string {
+                const auto it = form.find(k);
+                return it == form.end() ? std::string() : trim_copy(it->second);
+            };
+            std::string sess, json;
+            const bool ok = browser_join_room(getf("room"), getf("password"), getf("name"), sess, json);
+            send_http_response(s, ok ? 200 : 400, ok ? "OK" : "Bad Request", "application/json; charset=utf-8", json);
+            close_socket_quiet(s);
+            return;
+        }
+
+        if (method == "GET" && path == "/api/browser/poll") {
+            const auto it = query.find("session");
+            const std::string sess = it == query.end() ? std::string() : trim_copy(it->second);
+            const auto itSince = query.find("since");
+            const uint64_t since = itSince == query.end() ? 0ull : static_cast<uint64_t>(std::strtoull(itSince->second.c_str(), nullptr, 10));
+            send_http_response(s, 200, "OK", "application/json; charset=utf-8", browser_poll_json(sess, since));
+            close_socket_quiet(s);
+            return;
+        }
+
+        if (method == "POST" && path == "/api/browser/send") {
+            const auto form = parse_form_urlencoded(body);
+            const auto itSess = form.find("session");
+            const auto itMsg = form.find("message");
+            const std::string sess = itSess == form.end() ? std::string() : trim_copy(itSess->second);
+            const std::string msg = itMsg == form.end() ? std::string() : itMsg->second;
+            const std::string json = browser_send_json(sess, msg);
+            const bool ok = json.find("\"ok\":true") != std::string::npos;
+            send_http_response(s, ok ? 200 : 400, ok ? "OK" : "Bad Request", "application/json; charset=utf-8", json);
+            close_socket_quiet(s);
+            return;
+        }
+
+        if (method == "POST" && path == "/api/browser/leave") {
+            const auto form = parse_form_urlencoded(body);
+            const auto itSess = form.find("session");
+            if (itSess != form.end()) browser_leave(trim_copy(itSess->second));
+            send_http_response(s, 200, "OK", "application/json; charset=utf-8", "{\"ok\":true}");
             close_socket_quiet(s);
             return;
         }
@@ -2513,13 +2809,16 @@ setInterval(loadStatus, 5000);
                 stats_.messagesReceived.fetch_add(1);
                 stats_.messageBytesReceived.fetch_add(static_cast<uint64_t>(payload.size()));
                 stats_.observe_largest(stats_.largestMessageBytes, static_cast<uint64_t>(sh.plainSize));
-            } else if (sh.kind == ROOMMSG_FILE_BEGIN) {
+            }
+            else if (sh.kind == ROOMMSG_FILE_BEGIN) {
                 stats_.filesStarted.fetch_add(1);
-            } else if (sh.kind == ROOMMSG_FILE_CHUNK) {
+            }
+            else if (sh.kind == ROOMMSG_FILE_CHUNK) {
                 if (!allow_file_rate(peer, peer->room, payload.size())) return true;
                 stats_.fileChunksRelayed.fetch_add(1);
                 stats_.fileBytesRelayed.fetch_add(static_cast<uint64_t>(sh.plainSize));
-            } else if (sh.kind == ROOMMSG_FILE_END) {
+            }
+            else if (sh.kind == ROOMMSG_FILE_END) {
                 stats_.filesCompleted.fetch_add(1);
             }
             broadcast_room(peer->room, hdr.type, payload.data(), static_cast<uint32_t>(payload.size()), peer->sock);
@@ -2568,8 +2867,8 @@ setInterval(loadStatus, 5000);
     }
 
     void build_room_snapshot(const std::string& room, SOCKET excludeSock,
-                             std::vector<std::shared_ptr<PeerState>>& targets,
-                             std::vector<std::string>* names = nullptr) {
+        std::vector<std::shared_ptr<PeerState>>& targets,
+        std::vector<std::string>* names = nullptr) {
         std::lock_guard<std::mutex> lock(peersMtx_);
         const auto it = rooms_.find(room);
         if (it == rooms_.end()) return;
@@ -2590,14 +2889,17 @@ setInterval(loadStatus, 5000);
                 if (type == PKT_MESSAGE) {
                     stats_.messagesRelayed.fetch_add(1);
                     stats_.messageBytesRelayed.fetch_add(size);
-                } else if (type == PKT_FILE_CHUNK) {
+                }
+                else if (type == PKT_FILE_CHUNK) {
                     stats_.fileBytesRelayed.fetch_add(size);
-                } else if (type == PKT_ROOM_E2EE && size >= sizeof(RoomSealedHeader)) {
+                }
+                else if (type == PKT_ROOM_E2EE && size >= sizeof(RoomSealedHeader)) {
                     const RoomSealedHeader* sh = static_cast<const RoomSealedHeader*>(data);
                     if (sh->kind == ROOMMSG_TEXT) {
                         stats_.messagesRelayed.fetch_add(1);
                         stats_.messageBytesRelayed.fetch_add(sh->plainSize);
-                    } else if (sh->kind == ROOMMSG_FILE_CHUNK) {
+                    }
+                    else if (sh->kind == ROOMMSG_FILE_CHUNK) {
                         stats_.fileBytesRelayed.fetch_add(sh->plainSize);
                     }
                 }
@@ -2670,11 +2972,15 @@ private:
 
     SOCKET listenSock_ = INVALID_SOCKET;
     SOCKET httpSock_ = INVALID_SOCKET;
-    std::atomic<bool> stopRequested_{false};
+    std::atomic<bool> stopRequested_{ false };
 
     std::mutex peersMtx_;
     std::unordered_map<SOCKET, std::shared_ptr<PeerState>> peers_;
     std::unordered_map<std::string, std::set<SOCKET>> rooms_;
+    std::mutex webMtx_;
+    std::unordered_map<std::string, BrowserSession> webSessions_;
+    std::unordered_map<std::string, std::deque<BrowserChatMessage>> webRoomMessages_;
+    std::atomic<uint64_t> nextBrowserMessageId_{ 1 };
     std::unordered_map<std::string, RoomRateState> roomRates_;
     RuntimeStats stats_;
 
@@ -2747,7 +3053,7 @@ private:
         SOCKET sock = INVALID_SOCKET;
         SecureChannel chan;
         std::mutex sendMtx;
-        std::atomic<bool> alive{false};
+        std::atomic<bool> alive{ false };
         std::string serverPinHex;
     };
 
@@ -2881,7 +3187,8 @@ private:
             if (aliveMs > 10000) backoffMs = cfg::kReconnectInitialBackoffMs;
             if (!keepGoing) {
                 log_warn("connection attempt failed; retrying in " + std::to_string(backoffMs) + " ms");
-            } else {
+            }
+            else {
                 log_warn("connection dropped; reconnecting in " + std::to_string(backoffMs) + " ms");
             }
             uint32_t waited = 0;
@@ -3067,7 +3374,8 @@ private:
                     if (!send_auth_on(c)) {
                         std::cout << "failed to send room auth" << std::endl;
                     }
-                } else {
+                }
+                else {
                     std::cout << "room updated; it will authenticate after reconnect" << std::endl;
                 }
                 continue;
@@ -3291,8 +3599,8 @@ private:
     std::shared_ptr<Connection> conn_;
     std::string lastServerPinHex_;
 
-    std::atomic<bool> stopRequested_{false};
-    std::atomic<bool> connected_{false};
+    std::atomic<bool> stopRequested_{ false };
+    std::atomic<bool> connected_{ false };
     std::thread connectThread_;
     std::thread stdinThread_;
     std::mutex localRateMtx_;
@@ -3305,7 +3613,7 @@ class EdgeNodeApp {
 public:
     EdgeNodeApp(std::string host, uint16_t port, std::string nodeId, std::string nodeToken, std::string displayName, std::string expectedPin)
         : host_(std::move(host)), port_(port), nodeId_(std::move(nodeId)), nodeToken_(std::move(nodeToken)),
-          displayName_(std::move(displayName)), expectedPinHex_(std::move(expectedPin)) {}
+        displayName_(std::move(displayName)), expectedPinHex_(std::move(expectedPin)) {}
 
     ~EdgeNodeApp() { stop(); }
 
@@ -3350,7 +3658,8 @@ private:
             if (hdr.type == PKT_PING) {
                 std::lock_guard<std::mutex> lock(sendMtx_);
                 secure_send_packet(sock_, chan_, PKT_PONG, nullptr, 0);
-            } else if (hdr.type == PKT_SYSTEM_NOTICE || hdr.type == PKT_MESSAGE) {
+            }
+            else if (hdr.type == PKT_SYSTEM_NOTICE || hdr.type == PKT_MESSAGE) {
                 std::string s(reinterpret_cast<const char*>(payload.data()), payload.size());
                 std::cout << s << std::endl;
             }
@@ -3370,21 +3679,21 @@ private:
     SOCKET sock_ = INVALID_SOCKET;
     SecureChannel chan_;
     std::mutex sendMtx_;
-    std::atomic<bool> stopRequested_{false};
+    std::atomic<bool> stopRequested_{ false };
     std::thread recvThread_;
 };
 
 class NodeHostApp {
 public:
     NodeHostApp(std::string authorityHost, uint16_t authorityPort, uint16_t localListenPort,
-                std::string nodeId, std::string nodeToken, std::string displayName, std::string expectedAuthorityPin)
+        std::string nodeId, std::string nodeToken, std::string displayName, std::string expectedAuthorityPin)
         : authorityHost_(std::move(authorityHost)),
-          authorityPort_(authorityPort),
-          localListenPort_(localListenPort),
-          nodeId_(std::move(nodeId)),
-          nodeToken_(std::move(nodeToken)),
-          displayName_(std::move(displayName)),
-          expectedAuthorityPinHex_(std::move(expectedAuthorityPin)) {}
+        authorityPort_(authorityPort),
+        localListenPort_(localListenPort),
+        nodeId_(std::move(nodeId)),
+        nodeToken_(std::move(nodeToken)),
+        displayName_(std::move(displayName)),
+        expectedAuthorityPinHex_(std::move(expectedAuthorityPin)) {}
 
     ~NodeHostApp() { stop(); }
 
@@ -3398,8 +3707,8 @@ public:
         log_line("node local identity pin: " + localServerPinHex_);
 
         control_ = std::make_unique<EdgeNodeApp>(authorityHost_, authorityPort_, nodeId_, nodeToken_,
-                                                 displayName_.empty() ? nodeId_ : displayName_,
-                                                 expectedAuthorityPinHex_);
+            displayName_.empty() ? nodeId_ : displayName_,
+            expectedAuthorityPinHex_);
         if (!control_->start()) return false;
 
         listenSock_ = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
@@ -3417,7 +3726,7 @@ public:
 
         acceptThread_ = std::thread([this] { accept_loop(); });
         log_line("node relay listening for local clients on 0.0.0.0:" + std::to_string(localListenPort_) +
-                 " and forwarding to authority " + authorityHost_ + ":" + std::to_string(authorityPort_));
+            " and forwarding to authority " + authorityHost_ + ":" + std::to_string(authorityPort_));
         return true;
     }
 
@@ -3503,7 +3812,7 @@ private:
 
         std::string seenAuthorityPin;
         if (!client_handshake(authoritySock, authorityChan, authorityHost_, authorityPort_,
-                              expectedAuthorityPinHex_, seenAuthorityPin)) {
+            expectedAuthorityPinHex_, seenAuthorityPin)) {
             send_notice_best_effort(localSock, localChan, localSendMtx, "authority handshake failed");
             close_socket_quiet(authoritySock);
             close_socket_quiet(localSock);
@@ -3525,7 +3834,7 @@ private:
             }
         }
 
-        std::atomic<bool> closing{false};
+        std::atomic<bool> closing{ false };
 
         auto forward_loop = [&](bool localToAuthority) {
             SOCKET& srcSock = localToAuthority ? localSock : authoritySock;
@@ -3542,8 +3851,8 @@ private:
                 {
                     std::lock_guard<std::mutex> lock(dstMtx);
                     if (!secure_send_packet(dstSock, dstChan, hdr.type,
-                                            payload.empty() ? nullptr : payload.data(),
-                                            static_cast<uint32_t>(payload.size()))) {
+                        payload.empty() ? nullptr : payload.data(),
+                        static_cast<uint32_t>(payload.size()))) {
                         break;
                     }
                 }
@@ -3577,7 +3886,7 @@ private:
     std::thread acceptThread_;
     std::mutex workerThreadsMtx_;
     std::vector<std::thread> workerThreads_;
-    std::atomic<bool> stopRequested_{false};
+    std::atomic<bool> stopRequested_{ false };
 };
 
 
